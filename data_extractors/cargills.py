@@ -32,7 +32,7 @@ async def get_initial_cookies(url: str):
                 await f.write(cookie_string)
             logger.info(
                 "cookie string saved to 'data_extractors/configs/cookies/cargills.txt'")
-            return cookies
+            return cookie_string
             
         except Exception as e:
             logger.error(f"Error occurred: {str(e)}")
@@ -42,15 +42,19 @@ async def get_initial_cookies(url: str):
             await context.close()
             await browser.close()
 
-def invoke(cookies: str = None):
-    url = 'https://cargillsonline.com/Web/GetMenuCategoryItemsPagingV3/'
+def invoke(
+    cookies: str = None, 
+    url: str = None,
+    param_payload: dict = None,
+    referrer: str = None
+):
     headers = {
         'accept': 'application/json, text/plain, */*',
         'accept-language': 'en-US,en;q=0.9',
         'content-type': 'application/json;charset=UTF-8',
         'origin': 'https://cargillsonline.com',
         'priority': 'u=1, i',
-        'referer': 'https://cargillsonline.com/Product/Vegetables?IC=MjM=&NC=VmVnZXRhYmxlcw==',
+        'referer': referrer,
         'sec-ch-ua': '"Not=A?Brand";v="24", "Chromium";v="140"',
         'sec-ch-ua-mobile': '?0',
         'sec-ch-ua-platform': '"Linux"',
@@ -60,25 +64,22 @@ def invoke(cookies: str = None):
         'user-agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
         'Cookie': cookies
     }
-    data = {
-        "CategoryId": "MjM=",
-        "Search": "",
-        "Filter": "Wwzpa2LygAJqAK1uM94i8A==",
-        "PageIndex": 1,
-        "PageSize": 10000,
-        "BannerId": "",
-        "SectionId": "",
-        "CollectionId": "",
-        "SectionType": "",
-        "DataType": "",
-        "SubCatId": "-1",
-        "PromoId": ""
-    }
-
-    response = requests.post(url, headers=headers, data=json.dumps(data))
+    response = requests.post(url, headers=headers, data=json.dumps(param_payload))
     return response.json()
 
+def store_data(data, filename='cargills_data.json'):
+    with open(filename, 'w') as f:
+        json.dump(data, f, indent=4)
+    
+
 async def get_data_async():
+    # read request configs
+    try:
+        async with aiofiles.open('data_extractors/configs/request_configs/cargills.json', 'r') as f:
+            request_configs = json.loads(await f.read())
+    except FileNotFoundError:
+        logger.error("Request config file not found.")
+        return
     # read cookies from file
     try:
         async with aiofiles.open('data_extractors/configs/cookies/cargills.txt', 'r') as f:
@@ -87,13 +88,31 @@ async def get_data_async():
         cookies = await get_initial_cookies(
             url="https://cargillsonline.com/Product/Vegetables?IC=MjM=&NC=VmVnZXRhYmxlcw=="
         )
-    # get data from the API
-    data = invoke(cookies)
-    print(json.dumps(data, indent=4))
+    for key, value in request_configs.get("categories", {}).items():
+        param_payload = {
+            "CategoryId": value.get("category_id", ""),
+            "Search": "",
+            "Filter": value.get("filter", ""),
+            "PageIndex": request_configs.get("page_index", 1),
+            "PageSize": request_configs.get("page_size", 10000),
+            "BannerId": "",
+            "SectionId": "",
+            "CollectionId": "",
+            "SectionType": "",
+            "DataType": "",
+            "SubCatId": "-1",
+            "PromoId": ""
+        }
+        data = invoke(
+            cookies, 
+            url=request_configs.get("main_data_url"), 
+            param_payload=param_payload,
+            referrer=value.get("referrer")
+        )
+        store_data(data, filename=f'data_extractors/data/cargills/{key}.json')
     
 async def main():
     await get_data_async()
 
-# Example usage
 if __name__ == "__main__":
     asyncio.run(main())

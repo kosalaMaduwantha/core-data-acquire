@@ -1,0 +1,31 @@
+{
+    "main_data_url":"https://cargillsonline.com/Web/GetMenuCategoryItemsPagingV3/",
+    "page_index":1,
+    "page_size":10000,
+    "categories": {
+        "vegetables": {
+            "category_id": "MjM=",
+            "filter": "Wwzpa2LygAJqAK1uM94i8A==",
+            "subcat_id": "-1",
+            "referrer": "https://cargillsonline.com/Product/Vegetables?IC=MjM=&NC=VmVnZXRhYmxlcw=="
+        },
+        "fruits": {
+            "category_id": "OQ==",
+            "filter": "Wwzpa2LygAJqAK1uM94i8A==",
+            "subcat_id": "-1",
+            "referrer": "https://cargillsonline.com/Product/Fruits?IC=OQ==&NC=RnJ1aXRz"
+        },
+        "food_cupboard": {
+            "category_id": "Nw==",
+            "filter": "Wwzpa2LygAJqAK1uM94i8A==",
+            "subcat_id": "-1",
+            "referrer": "https://cargillsonline.com/Product/Food-Cupboard?IC=Nw==&NC=Rm9vZCBDdXBib2FyZA=="
+        },
+        "meats": {
+            "category_id": "MTE=",
+            "filter": "Wwzpa2LygAJqAK1uM94i8A==",
+            "subcat_id": "-1",
+            "referrer": "https://cargillsonline.com/Product/Meats?IC=MTE=&NC=TWVhdHM="
+        }
+    }
+}
