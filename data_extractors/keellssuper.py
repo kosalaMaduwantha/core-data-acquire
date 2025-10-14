@@ -47,7 +47,7 @@ class KeellsSuperExtractor:
         self.api_url = "https://zebraliveback.keellssuper.com/2.0/Web/GetItemDetails"
         
         # File management
-        self.cookies_file = "keells_fresh_cookies.txt"
+        self.cookies_file = "data_extractors/configs/cookies/keells_fresh_cookies.txt"
         
         # Department mapping
         self.departments = {
@@ -313,7 +313,7 @@ class KeellsSuperExtractor:
         import os
         
         # Ensure data directory exists
-        data_dir = "data"
+        data_dir = "data_extractors/data/keellssuper/"
         if not os.path.exists(data_dir):
             os.makedirs(data_dir)
         
